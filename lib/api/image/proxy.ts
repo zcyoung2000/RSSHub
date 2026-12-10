@@ -47,7 +47,6 @@ const REFERER_MAP: Record<string, string> = {
     'jd.com': 'https://jd.com/',
     'tmall.com': 'https://tmall.com/',
     'xiaohongshu.com': 'https://xiaohongshu.com/',
-    'xiaohongshu.com': 'https://xiaohongshu.com/',
     'toutiao.com': 'https://toutiao.com/',
     '163.com': 'https://www.163.com/',
     'qq.com': 'https://qq.com/',
@@ -63,12 +62,6 @@ function getReferer(imageUrl: string): string {
         const url = new URL(imageUrl);
         const hostname = url.hostname;
 
-        // 精确匹配
-        if (REFERER_MAP[hostname]) {
-            return REFERER_MAP[hostname];
-        }
-
-        // 域名匹配（例如 cdn.sspai.com 匹配 sspai.com）
         for (const [domain, referer] of Object.entries(REFERER_MAP)) {
             if (hostname === domain || hostname.endsWith(`.${domain}`)) {
                 return referer;
@@ -122,6 +115,7 @@ const handler: RouteHandler<typeof route> = async (ctx) => {
     const { url: imageUrl } = ctx.req.valid('query');
 
     const referer = getReferer(imageUrl);
+    let contentType = '';
 
     try {
         const response = await ofetch(imageUrl, {
@@ -130,10 +124,17 @@ const handler: RouteHandler<typeof route> = async (ctx) => {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
             },
             responseType: 'arrayBuffer',
+            publicOnly: true,
+            maxResponseSize: 16 * 1024 * 1024,
+            onResponse({ response }) {
+                contentType = response.headers.get('content-type') || '';
+            },
         });
 
-        // 设置响应头
-        const contentType = response.headers?.get('content-type') || 'image/jpeg';
+        if (!contentType.toLowerCase().startsWith('image/')) {
+            return ctx.json({ error: 'The provided URL did not return an image' }, 404);
+        }
+
         ctx.header('Content-Type', contentType);
         ctx.header('Cache-Control', 'public, max-age=31536000');
         ctx.header('X-Referer', referer);
