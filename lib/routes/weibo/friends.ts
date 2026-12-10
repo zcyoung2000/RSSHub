@@ -5,6 +5,7 @@ import ConfigNotFoundError from '@/errors/types/config-not-found';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { md5 } from '@/utils/hash';
 import { fallback, queryToBoolean } from '@/utils/readable-social';
 
 import weiboUtils from './utils';
@@ -18,7 +19,6 @@ export const route: Route = {
         requireConfig: [
             {
                 name: 'WEIBO_COOKIES',
-                optional: true,
                 description: '',
             },
         ],
@@ -39,11 +39,11 @@ export const route: Route = {
     handler,
     url: 'weibo.com/',
     description: `::: warning
-  此方案必须使用用户\`Cookie\`进行抓取
+此方案必须使用用户\`Cookie\`进行抓取
 
-  因微博 cookies 的过期与更新方案未经验证，部署一次 Cookie 的有效时长未知
+因微博 cookies 的过期与更新方案未经验证，部署一次 Cookie 的有效时长未知
 
-  微博用户 Cookie 的配置可参照部署文档
+微博用户 Cookie 的配置可参照部署文档
 :::`,
 };
 
@@ -67,7 +67,7 @@ async function handler(ctx) {
     }
 
     const uid = await cache.tryGet(
-        'weibo:friends:login-user',
+        `weibo:friends:login-user:${md5(config.weibo.cookies)}`,
         async () => {
             const _r = await got({
                 method: 'get',

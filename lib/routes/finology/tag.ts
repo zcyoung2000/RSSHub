@@ -8,7 +8,7 @@ export const route: Route = {
     path: '/tag/:topic',
     categories: ['finance'],
     example: '/finology/tag/startups',
-    parameters: { category: 'Refer Table below or find in URL' },
+    parameters: { topic: 'Refer Table below or find in URL' },
     radar: [
         {
             source: ['insider.finology.in/tag/:topic'],
@@ -19,6 +19,7 @@ export const route: Route = {
     handler,
     url: 'insider.finology.in/tag',
     description: `::: info Topic
+
 | Topic                    | Link                     |
 | ------------------------ | ------------------------ |
 | Investment Decisions     | investment-decisions     |
@@ -49,6 +50,7 @@ export const route: Route = {
 | World News               | world-news               |
 | Technology               | technology               |
 | Regulatory Bodies        | regulatory-bodies        |
+
 :::`,
 };
 

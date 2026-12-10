@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/version/:versionType?/:linkType?',
@@ -28,19 +29,17 @@ export const route: Route = {
     maintainers: ['TheresaQWQ', 'xtexChooser'],
     handler,
     url: 'minecraft.net/',
-    description: `
-| Version                    | versionType |
+    description: `| Version                    | versionType |
 | -------------------------- | ----------- |
 | 正式版                     | release     |
 | 快照                       | snapshot    |
-| Alpha 及更早的版本         | old_alpha  |
-| Beta 版                    | old_beta   |
+| Alpha 及更早的版本         | old_alpha   |
+| Beta 版                    | old_beta    |
 | Target                     | linkType    |
 | -------------------------- | --------    |
 | minecraft.net              | official    |
 | 英文 Minecraft Wiki 版本页 | enwiki      |
-| 中文 Minecraft Wiki 版本页 | zhwiki      |
-`,
+| 中文 Minecraft Wiki 版本页 | zhwiki      |`,
     zh: {
         name: 'Java版游戏更新',
     },
@@ -103,7 +102,7 @@ const linkFormatter: any = {
 };
 
 async function handler(ctx?: Context) {
-    const url = ctx?.req.query('mcmanifest') ?? 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
+    const url = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 
     const response: any = await got({
         method: 'get',
@@ -130,7 +129,7 @@ async function handler(ctx?: Context) {
         item: data.map((item) => ({
             title: `${item.id} ${typeName[item.type] || ''}更新`,
             description: `${item.id} ${typeName[item.type] || ''}更新`,
-            pubDate: new Date(item.releaseTime).toUTCString(),
+            pubDate: parseDate(item.releaseTime),
             link: linker(item),
             guid: item.id + item.type,
         })),
